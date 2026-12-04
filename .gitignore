@@ -1,9 +1,16 @@
-# Proprietary legacy driver (Microspot, (c) 1991-94) - kept locally for analysis, not redistributed
+# Microspot MacPalette II (c) 1991-94 is proprietary. Keep the original archive
+# and anything unpacked or disassembled from it out of the repository.
 *.sit
+*.sea
+*.rsrc
+MacPalette*
+!docs/MacPalette*
 legacy/
+
+# build and test output
 build/
-*.o
-.DS_Store
-__pycache__/
 out/
+*.o
 .venv/
+__pycache__/
+.DS_Store
