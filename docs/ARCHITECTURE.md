@@ -38,7 +38,7 @@ between jobs.
 | Colour order | Y, M, C, K: lightest first, so dark ink doesn't dirty the yellow stripe of the ribbon |
 | Separation | Inverts a Neugebauer model built from MacPalette's measured ribbon colours, with grey-component replacement |
 | Dot gain | Compensated using MacPalette's measured reflectance-vs-dots curves |
-| Halftoning | Jarvis-Judice-Ninke error diffusion (MacPalette's "Diffuse bitmaps", made serpentine), or MacPalette's own 8×8 Bayer, Spiral, 45° and 30° cells |
+| Halftoning | Jarvis-Judice-Ninke error diffusion (MacPalette's "Diffuse bitmaps", made serpentine), or MacPalette's own 8×8 Bayer, Spiral, 45° and 30° cells. Experimental: MBVQ colour diffusion, which picks one of the 8 printable colours per dot |
 | Paper | US Letter, A4, US Legal, 8.5×12 and 8.27×12 fanfold. The printable area is 8" wide with ½" top and bottom margins |
 | Ribbon | Colour, or Black only (then no colour commands are sent) |
 

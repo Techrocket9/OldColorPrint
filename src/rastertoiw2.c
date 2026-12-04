@@ -8,7 +8,7 @@
  *   ColorModel   RGB | Gray
  *   Resolution   144x144dpi | 144x72dpi
  *   IWRibbon     Color | Black
- *   IWDither     Diffusion | Bayer | Spiral | Spiral45 | Spiral30
+ *   IWDither     Diffusion | ColorDiffusion | Bayer | Spiral | Spiral45 | Spiral30
  *   IWBlackGen   Off | Low | Normal | Max
  *   IWDirection  Uni | Bi
  *   IWBrightness Darker2 | Darker | Normal | Lighter | Lighter2
@@ -55,7 +55,8 @@ static void read_options(iw2_options *o, int nopts, cups_option_t *opts, ppd_fil
     if ((v = opt("IWRibbon", nopts, opts, ppd)) && is(v, "Black"))
         o->black_ribbon = 1;
     if ((v = opt("IWDither", nopts, opts, ppd))) {
-        if (is(v, "Bayer")) o->dither = IW2_DITHER_BAYER;
+        if (is(v, "ColorDiffusion")) o->dither = IW2_DITHER_MBVQ;
+        else if (is(v, "Bayer")) o->dither = IW2_DITHER_BAYER;
         else if (is(v, "Spiral")) o->dither = IW2_DITHER_SPIRAL;
         else if (is(v, "Spiral45")) o->dither = IW2_DITHER_SPIRAL45;
         else if (is(v, "Spiral30")) o->dither = IW2_DITHER_SPIRAL30;

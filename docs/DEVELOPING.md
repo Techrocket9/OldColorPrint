@@ -50,8 +50,8 @@ arch -x86_64 ./build/test_roundtrip
 lp -d ImageWriter_II_Color -o IWDither=Diffusion -o Resolution=144x144dpi photo.pdf
 ```
 
-PPD options: `IWRibbon` (Color, Black), `IWDither` (Diffusion, Bayer, Spiral,
-Spiral45, Spiral30), `IWBlackGen` (Off, Low, Normal, Max), `IWBrightness`
+PPD options: `IWRibbon` (Color, Black), `IWDither` (Diffusion, ColorDiffusion,
+Bayer, Spiral, Spiral45, Spiral30), `IWBlackGen` (Off, Low, Normal, Max), `IWBrightness`
 (Darker2, Darker, Normal, Lighter, Lighter2), `IWSaturation` (Low, Normal,
 High), `IWDirection` (Uni, Bi), `ColorModel` (RGB, Gray), `Resolution`
 (144x144dpi, 144x72dpi).
@@ -80,7 +80,7 @@ The third sends a stream straight to the printer.
 
 - `-g`: grey
 - `-b`: black ribbon
-- `-d diffusion|bayer|spiral|spiral45|spiral30`: halftoning
+- `-d diffusion|mbvq|bayer|spiral|spiral45|spiral30`: halftoning
 - `-r 72`: 144 × 72 dpi
 - `-k 0..1`: black generation
 - `-B`: bidirectional
@@ -93,6 +93,28 @@ The third sends a stream straight to the printer.
 - the real CUPS path: a PDF through Apple's `cgpdftoraster` with this PPD, then `rastertoiw2`, then the simulator
 
 Previews land in `out/test/`.
+
+## Comparing halftoning methods
+
+`tools/compare_dither.py` prints a page of flat colour patches with each
+method, renders them with the simulator, and reports grain (colour
+variation after a blur standing in for the eye at reading distance) and how
+far each method moves the average colour. It needs numpy and Pillow:
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install numpy pillow
+```
+
+```bash
+.venv/bin/python tools/compare_dither.py diffusion mbvq bayer
+```
+
+The simulator's dot model is approximate, so compare methods with each
+other rather than reading the colours as absolute.
 
 ## Bridge log
 
@@ -115,7 +137,7 @@ log show --last 10m --predicate 'process == "iw2serial"'
 | `packaging/*.plist` | launchd job |
 | `Install.command`, `Uninstall.command` | Terminal-friendly wrappers |
 | `docs/` | protocol notes, cable wiring, architecture, dithering research |
-| `tools/` | resource-fork parser, 68k disassembly helpers, table extractor |
+| `tools/` | resource-fork parser, 68k disassembly helpers, table extractor, halftone comparison |
 | `tests/` | test chart generator, round-trip test, test runner |
 
 ## Regenerating the tables

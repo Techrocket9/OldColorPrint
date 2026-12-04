@@ -11,7 +11,7 @@ echo "== encoder/simulator bit-exact round trip"
 
 echo "== colour chart through iw2tool (every dither)"
 python3 tests/make_chart.py "$OUT/chart.png"
-for d in diffusion bayer spiral spiral45 spiral30; do
+for d in diffusion mbvq bayer spiral spiral45 spiral30; do
     ./build/iw2tool -d "$d" "$OUT/chart.png" -o "$OUT/chart-$d.iw2" -s "$OUT/chart-$d.png" | tee "$OUT/sim.txt"
     grep -q WARNING "$OUT/sim.txt" && fail=1
 done

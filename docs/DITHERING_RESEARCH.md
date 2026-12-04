@@ -14,6 +14,27 @@ MacPalette methods stay available for comparison. Plain error-diffusion
 variants (Floyd-Steinberg, Stucki, Sierra) are left out because they are
 not expected to beat JJN here.
 
+## Status
+
+**MBVQ colour diffusion is implemented** as the experimental *Color
+Diffusion* choice (`IWDither=ColorDiffusion`, `iw2tool -d mbvq`). On the
+simulator's test patches (`tools/compare_dither.py`) it lowers grain against
+the current diffusion by about a tenth at a fine eye blur and about a quarter
+at a coarser one. The gain is largest in mid and dark tones, where
+independent diffusion leaves bare-paper specks next to black dots: dark grey
+grain fell from 2.26 to 0.72 delta E. Pale colours barely changed, because at
+those light levels the independent planes rarely overlap anyway.
+
+It moves average colour by about 2 to 3 delta E in mid and dark tones and
+gives dark greys a slightly warm cast on the simulator, because those are
+built from black plus red, green and blue dots instead of overprints. The
+simulator's colours are approximate, so check this on paper before
+recalibrating. The separation still assumes random overlap, as noted under
+"Notes for implementation". *Black Generation* has less effect in this mode,
+because the black stripe is chosen wherever the colour is dark enough.
+
+The rest of this page is still to do.
+
 ## What limits quality on this printer
 
 - **Heavy dot gain.** One dot is about 1/60" across on a 1/144" grid. From

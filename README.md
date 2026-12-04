@@ -96,8 +96,10 @@ the middle of the dialog and choose **Printer Features**:
 
 - **Ribbon Installed**: set this to *Black* if you're using a black ribbon.
 - **Dithering**: how shades are made out of dots. *Error Diffusion* is best
-  for photos. The *Ordered* choices give a more even, patterned look that
-  some people prefer for charts and drawings.
+  for photos. *Color Diffusion* is a newer, experimental method that gives
+  smoother middle and dark tones; try it on photos and compare. The
+  *Ordered* choices give a more even, patterned look that some people
+  prefer for charts and drawings.
 - **Black Generation**: how much of the dark areas use the black stripe
   rather than layered colours. Lower it if dark areas look grey or flat.
 - **Brightness** and **Saturation**: adjust these if prints come out too

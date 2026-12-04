@@ -17,6 +17,8 @@
  *      using the measured dot-gain curve.
  *   4. Halftone each plane: Jarvis-Judice-Ninke diffusion (MacPalette's
  *      "Diffuse bitmaps", made serpentine here) or a TABL ordered cell.
+ *      Or, experimentally, halftone all planes together with MBVQ colour
+ *      diffusion (see mbvq_row below).
  *
  * Steps 1-3 are precomputed into a 33^3 lookup table.
  */
@@ -24,6 +26,7 @@
 #include "mp2_tables.h"
 
 #include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -37,7 +40,8 @@ struct iw2_color {
     float gain_curve[65];/* reflectance (0..1) vs dots/64 for the chosen dither */
     uint16_t lut[LUT_N][LUT_N][LUT_N][IW2_NPLANES];
     uint16_t grey[256];  /* K-only mode: grey level -> nominal K */
-    /* error diffusion state: 3 rows per plane, padded by 2 on each side */
+    /* error diffusion state: 3 rows per plane, padded by 2 on each side.
+       MBVQ uses planes 0..2 for its device R, G, B error instead. */
     int32_t *err[IW2_NPLANES][3];
     int row_parity;
     uint16_t *vals[IW2_NPLANES]; /* one converted row */
@@ -253,7 +257,8 @@ iw2_color *iw2_color_new(const iw2_options *o, int width)
 
     /* Dot gain curve for the chosen halftone. Diffusion is dispersed, so
        it uses the dispersed (Bayer) measurement. */
-    int type = o->dither >= IW2_DITHER_BAYER ? o->dither - 1 : 0;
+    int type = (o->dither >= IW2_DITHER_BAYER && o->dither <= IW2_DITHER_SPIRAL30)
+                   ? o->dither - 1 : 0;
     for (int i = 0; i < 65; i++)
         c->gain_curve[i] = mp2_coverage[type][i] / 10000.0f;
 
@@ -368,6 +373,128 @@ static void ordered_plane(struct iw2_color *c, int p, int y, uint8_t *out)
     }
 }
 
+/*
+ * MBVQ colour diffusion (Shaked, Arad, Fitzhugh, Sobel, "Color diffusion:
+ * error diffusion for color halftones", SPIE 3648, 1999).
+ *
+ * Independent per-plane diffusion lets the four colours land on top of each
+ * other at random, so a pastel gets dark overprints (red, green, blue, black)
+ * scattered over bare paper: that is most of the visible grain. MBVQ instead
+ * picks ONE of the eight printable colours for each dot, restricted to the
+ * four whose brightness varies least for that pixel's colour, and diffuses
+ * the error as a colour vector.
+ *
+ * It runs in "device RGB": the fraction of paper left free of each of the
+ * three absorbers, built from the same nominal per-plane fractions the other
+ * modes use (so dot-gain compensation and grey balance carry over). Black is
+ * treated as absorbing all three, combined with the colours as the random
+ * overlap the separation assumed. The vertex (0,0,0) is printed with the
+ * black stripe, never as a Y+M+C overprint.
+ */
+enum { V_W, V_C, V_M, V_Y, V_R, V_G, V_B, V_K };
+static const uint8_t kVtxRGB[8][3] = {
+    {1, 1, 1}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0},
+    {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, 0},
+};
+#define PB(p) (1u << (p))
+static const uint8_t kVtxPlanes[8] = {
+    0, PB(IW2_C), PB(IW2_M), PB(IW2_Y),
+    PB(IW2_Y) | PB(IW2_M), PB(IW2_Y) | PB(IW2_C), PB(IW2_M) | PB(IW2_C), PB(IW2_K),
+};
+/* The six minimum-brightness-variation quadruples. */
+static const uint8_t kQuad[6][4] = {
+    {V_C, V_M, V_Y, V_W}, /* CMYW */
+    {V_M, V_Y, V_G, V_C}, /* MYGC */
+    {V_R, V_G, V_M, V_Y}, /* RGMY */
+    {V_K, V_R, V_G, V_B}, /* KRGB */
+    {V_R, V_G, V_B, V_M}, /* RGBM */
+    {V_C, V_M, V_G, V_B}, /* CMGB */
+};
+
+static int mbvq_quad(int32_t r, int32_t g, int32_t b)
+{
+    const int32_t one = 65535;
+    if (r + g > one) {
+        if (g + b > one)
+            return r + g + b > 2 * one ? 0 : 1;
+        return 2;
+    }
+    if (g + b <= one)
+        return r + g + b <= one ? 3 : 4;
+    return 5;
+}
+
+static void mbvq_row(struct iw2_color *c, uint8_t *out[IW2_NPLANES])
+{
+    int w = c->width;
+    int32_t *e0[3], *e1[3], *e2[3];
+    for (int ch = 0; ch < 3; ch++) {
+        e0[ch] = c->err[ch][0] + 2;
+        e1[ch] = c->err[ch][1] + 2;
+        e2[ch] = c->err[ch][2] + 2;
+    }
+    int ltr = !(c->row_parity & 1);
+    int x0 = ltr ? 0 : w - 1, dx = ltr ? 1 : -1;
+
+    for (int n = 0, x = x0; n < w; n++, x += dx) {
+        /* nominal fractions -> device RGB (paper free of C, M, Y absorbers) */
+        int64_t k1 = 65535 - c->vals[IW2_K][x];
+        int32_t d[3] = {
+            (int32_t)((65535 - c->vals[IW2_C][x]) * k1 / 65535),
+            (int32_t)((65535 - c->vals[IW2_M][x]) * k1 / 65535),
+            (int32_t)((65535 - c->vals[IW2_Y][x]) * k1 / 65535),
+        };
+        const uint8_t *q = kQuad[mbvq_quad(d[0], d[1], d[2])];
+
+        int32_t want[3];
+        for (int ch = 0; ch < 3; ch++) {
+            int32_t v = d[ch] + e0[ch][x] / 48;
+            /* keep a runaway error from dragging on across the row */
+            want[ch] = v < -32768 ? -32768 : v > 98303 ? 98303 : v;
+        }
+        int best = q[0];
+        int64_t bestd = INT64_MAX;
+        for (int i = 0; i < 4; i++) {
+            int64_t dist = 0;
+            for (int ch = 0; ch < 3; ch++) {
+                int64_t t = want[ch] - (kVtxRGB[q[i]][ch] ? 65535 : 0);
+                dist += t * t;
+            }
+            if (dist < bestd) {
+                bestd = dist;
+                best = q[i];
+            }
+        }
+        for (int p = 0; p < IW2_NPLANES; p++)
+            if (kVtxPlanes[best] & PB(p))
+                out[p][x >> 3] |= (uint8_t)(0x80 >> (x & 7));
+
+        for (int ch = 0; ch < 3; ch++) {
+            int32_t err = want[ch] - (kVtxRGB[best][ch] ? 65535 : 0);
+            int32_t *a = e0[ch], *b = e1[ch], *cc = e2[ch];
+            a[x + dx] += err * 7;
+            a[x + 2 * dx] += err * 5;
+            b[x - 2 * dx] += err * 3;
+            b[x - dx] += err * 5;
+            b[x] += err * 7;
+            b[x + dx] += err * 5;
+            b[x + 2 * dx] += err * 3;
+            cc[x - 2 * dx] += err * 1;
+            cc[x - dx] += err * 3;
+            cc[x] += err * 5;
+            cc[x + dx] += err * 3;
+            cc[x + 2 * dx] += err * 1;
+        }
+    }
+    for (int ch = 0; ch < 3; ch++) {
+        int32_t *t = c->err[ch][0];
+        c->err[ch][0] = c->err[ch][1];
+        c->err[ch][1] = c->err[ch][2];
+        c->err[ch][2] = t;
+        memset(t, 0, ((size_t)w + 4) * sizeof(int32_t));
+    }
+}
+
 void iw2_color_row(iw2_color *c, const uint8_t *px, int channels, int y,
                    uint8_t *out[IW2_NPLANES])
 {
@@ -393,11 +520,17 @@ void iw2_color_row(iw2_color *c, const uint8_t *px, int channels, int y,
             c->vals[p][x] = q[p];
     }
 
-    for (int p = 0; p < IW2_NPLANES; p++) {
+    for (int p = 0; p < IW2_NPLANES; p++)
         memset(out[p], 0, (size_t)bytes);
+    if (c->opt.color && c->opt.dither == IW2_DITHER_MBVQ) {
+        mbvq_row(c, out);
+        c->row_parity++;
+        return;
+    }
+    for (int p = 0; p < IW2_NPLANES; p++) {
         if (!c->opt.color && p != IW2_K)
             continue;
-        if (c->opt.dither == IW2_DITHER_DIFFUSION)
+        if (c->opt.dither == IW2_DITHER_DIFFUSION || c->opt.dither == IW2_DITHER_MBVQ)
             diffuse_plane(c, p, out[p]);
         else
             ordered_plane(c, p, y, out[p]);

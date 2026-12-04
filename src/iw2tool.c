@@ -8,7 +8,7 @@
  * Options:
  *   -g            greyscale (black only)
  *   -b            black ribbon fitted (implies -g, no ESC K)
- *   -d METHOD     diffusion | bayer | spiral | spiral45 | spiral30
+ *   -d METHOD     diffusion | mbvq | bayer | spiral | spiral45 | spiral30
  *   -r 144|72     vertical resolution (default 144)
  *   -k GCR        black generation 0..1 (default 0.8)
  *   -B            bidirectional printing
@@ -125,7 +125,7 @@ static int simulate_file(const char *in, const char *png)
 static void usage(void)
 {
     fprintf(stderr,
-            "usage: iw2tool [-g] [-b] [-d diffusion|bayer|spiral|spiral45|spiral30]\n"
+            "usage: iw2tool [-g] [-b] [-d diffusion|mbvq|bayer|spiral|spiral45|spiral30]\n"
             "               [-r 144|72] [-k gcr] [-B] [-p letter|a4|legal|fanfold]\n"
             "               image -o out.iw2 [-s preview.png]\n"
             "       iw2tool --simulate in.iw2 preview.png\n");
@@ -158,6 +158,7 @@ int main(int argc, char **argv)
         case 'b': o.black_ribbon = 1; o.color = 0; break;
         case 'd':
             if (!strcmp(optarg, "diffusion")) o.dither = IW2_DITHER_DIFFUSION;
+            else if (!strcmp(optarg, "mbvq")) o.dither = IW2_DITHER_MBVQ;
             else if (!strcmp(optarg, "bayer")) o.dither = IW2_DITHER_BAYER;
             else if (!strcmp(optarg, "spiral")) o.dither = IW2_DITHER_SPIRAL;
             else if (!strcmp(optarg, "spiral45")) o.dither = IW2_DITHER_SPIRAL45;

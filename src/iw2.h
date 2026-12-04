@@ -20,6 +20,8 @@ enum {
     IW2_DITHER_SPIRAL = 2,
     IW2_DITHER_SPIRAL45 = 3,
     IW2_DITHER_SPIRAL30 = 4,
+    IW2_DITHER_MBVQ = 5,      /* experimental: colour diffusion, one of 8
+                                 printable colours per dot (Shaked et al.) */
 };
 
 #define IW2_DPI_X 144        /* ESC p */

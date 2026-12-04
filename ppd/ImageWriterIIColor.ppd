@@ -97,6 +97,7 @@
 *OrderDependency: 30 AnySetup *IWDither
 *DefaultIWDither: Diffusion
 *IWDither Diffusion/Error Diffusion (best for photos): ""
+*IWDither ColorDiffusion/Color Diffusion (experimental, smoother light colors): ""
 *IWDither Bayer/Ordered - Bayer: ""
 *IWDither Spiral/Ordered - Spiral: ""
 *IWDither Spiral45/Ordered - 45 degree Spiral: ""
