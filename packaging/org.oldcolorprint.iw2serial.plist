@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  On-demand bridge from CUPS (socket://127.0.0.1:9101) to the ImageWriter II
+  on a USB serial adapter. launchd accepts each connection and runs one
+  iw2serial per print job; nothing runs between jobs.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.oldcolorprint.iw2serial</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Printers/ImageWriterII/bin/iw2serial</string>
+        <string>--inetd</string>
+    </array>
+    <key>UserName</key>
+    <string>_lp</string>
+    <key>GroupName</key>
+    <string>_lp</string>
+    <key>inetdCompatibility</key>
+    <dict>
+        <key>Wait</key>
+        <false/>
+    </dict>
+    <key>Sockets</key>
+    <dict>
+        <key>Listeners</key>
+        <dict>
+            <key>SockNodeName</key>
+            <string>127.0.0.1</string>
+            <key>SockServiceName</key>
+            <string>9101</string>
+            <key>SockType</key>
+            <string>stream</string>
+            <key>SockFamily</key>
+            <string>IPv4</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

@@ -28,7 +28,10 @@ $(BUILD)/iw2tool: src/iw2tool.c src/iw2_sim.c $(CORE) $(HDRS) | $(BUILD)
 tables:
 	python3 tools/extract_tables.py "legacy/MacPalette II/MacPalette II.rsrc" > src/mp2_tables.h
 
-test: all
+$(BUILD)/test_roundtrip: tests/test_roundtrip.c src/iw2_encode.c src/iw2_sim.c $(HDRS) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ tests/test_roundtrip.c src/iw2_encode.c src/iw2_sim.c -lz
+
+test: all $(BUILD)/test_roundtrip
 	./tests/run_tests.sh
 
 clean:
