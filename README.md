@@ -186,3 +186,7 @@ The driver has been tested end to end with a simulated printer, and with
 Apple's own print system, but not yet on a physical ImageWriter II. Expect
 to fine-tune color with the Brightness and Black Generation options on
 your first prints.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
