@@ -1,14 +1,16 @@
-# Colour printing on an Apple ImageWriter II from a modern Mac
+# Color printing on an Apple ImageWriter II from a modern Mac
 
-This lets a current Mac print in full colour on an Apple ImageWriter II with
-the four-colour ribbon. Once it is set up, the ImageWriter shows up in every
+## Warning: This project has never been tested on a real ImageWriter II. If you have one and try it, let me know how it goes!
+
+This lets a current Mac print in full color on an Apple ImageWriter II with
+the four-color ribbon. Once it is set up, the ImageWriter shows up in every
 app's Print dialog like any other printer.
 
 It works on Apple silicon and Intel Macs.
 
 ## What you need
 
-- **An ImageWriter II** in working order, with a **colour ribbon** (the
+- **An ImageWriter II** in working order, with a **color ribbon** (the
   yellow, magenta, cyan and black stripe one) and some paper. A black ribbon
   works too, for black and white.
 - **A USB to serial adapter.** The StarTech USB-C adapter, model
@@ -59,7 +61,7 @@ On means closed.
 2. Plug the 9-pin end of the cable onto the StarTech adapter and tighten the
    two thumbscrews.
 3. Plug the adapter into your Mac.
-4. Fit the colour ribbon, load a sheet of paper, and turn the printer on.
+4. Fit the color ribbon, load a sheet of paper, and turn the printer on.
    Press **SELECT** so the Select light is lit.
 
 ## Install the driver
@@ -79,7 +81,7 @@ On means closed.
 6. When asked, type the password you use to log in to your Mac and press
    Return. **Nothing appears on screen while you type**, not even dots. That
    is normal.
-7. At the end the installer offers to print a colour test page. Type `y` and
+7. At the end the installer offers to print a color test page. Type `y` and
    press Return to try it.
 
 Running the installer through Terminal like this avoids macOS blocking it
@@ -93,7 +95,7 @@ because it was downloaded from the internet.
 4. Click **Print**.
 
 Be patient. The ImageWriter receives data through a slow serial link and
-prints each colour separately, so a full page of colour photo takes about
+prints each color separately, so a full page of color photo takes about
 ten minutes. Text and simple graphics are much quicker.
 
 ### Options in the Print dialog
@@ -108,11 +110,11 @@ the middle of the dialog and choose **Printer Features**:
   *Ordered* choices give a more even, patterned look that some people
   prefer for charts and drawings.
 - **Black Generation**: how much of the dark areas use the black stripe
-  rather than layered colours. Lower it if dark areas look grey or flat.
+  rather than layered colors. Lower it if dark areas look grey or flat.
 - **Brightness** and **Saturation**: adjust these if prints come out too
   dark, too pale, or too dull. Old ribbons often print darker.
 - **Print Direction**: leave this on *Unidirectional* for the cleanest
-  colour. *Bidirectional* is faster but the colours may not line up as well.
+  color. *Bidirectional* is faster but the colors may not line up as well.
 
 **Resolution** (*Best* or *Faster*) and **Color Mode** (*Color* or
 *Grayscale*) are in the same dialog. *Faster* prints at half the vertical
@@ -149,13 +151,13 @@ The speed doesn't match. Check that SW2 switches 1 and 2 are both closed.
 **The installer says "No USB serial adapter found".**
 Plug in the StarTech adapter and press Return to look again.
 
-**Colours look muddy or too dark.**
+**colors look muddy or too dark.**
 Try *Black Generation: Low*, or *Brightness: Lighter*. A worn ribbon prints
 darker than a fresh one.
 
-**Colours don't line up, or there are thin pale stripes.**
+**colors don't line up, or there are thin pale stripes.**
 Use *Print Direction: Unidirectional* and *Resolution: Best*. Make sure the
-paper moves freely. Between colours the printer winds the paper back very
+paper moves freely. Between colors the printer winds the paper back very
 slightly, so it mustn't be catching on anything.
 
 ## Other ways to connect
@@ -163,7 +165,7 @@ slightly, so it mustn't be catching on anything.
 [AirWriter](https://hackaday.io/project/207077-airwriter) is a small Wi-Fi
 box that plugs into the ImageWriter II with an ordinary Mac printer cable and
 appears on Macs, iPhones and iPads as an AirPrint printer, with nothing to
-install. It does its own colour printing and doesn't use this driver. It was
+install. It does its own color printing and doesn't use this driver. It was
 sold out when this was written. There are notes on other options in
 [docs/CABLE.md](docs/CABLE.md).
 
@@ -177,10 +179,10 @@ window, and press Return. Type your Mac password when asked.
 - [docs/CABLE.md](docs/CABLE.md): cable wiring and why the printer needs a special cable
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the driver works and what it installs
 - [docs/DEVELOPING.md](docs/DEVELOPING.md): building, testing, and printing from the command line
-- [docs/PROTOCOL.md](docs/PROTOCOL.md): the printer protocol and colour data, recovered from Microspot's MacPalette II driver
+- [docs/PROTOCOL.md](docs/PROTOCOL.md): the printer protocol and color data, recovered from Microspot's MacPalette II driver
 - [docs/DITHERING_RESEARCH.md](docs/DITHERING_RESEARCH.md): newer halftoning methods that could improve print quality
 
 The driver has been tested end to end with a simulated printer, and with
 Apple's own print system, but not yet on a physical ImageWriter II. Expect
-to fine-tune colour with the Brightness and Black Generation options on
+to fine-tune color with the Brightness and Black Generation options on
 your first prints.
