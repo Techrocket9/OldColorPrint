@@ -11,18 +11,25 @@ It works on Apple silicon and Intel Macs.
 - **An ImageWriter II** in working order, with a **colour ribbon** (the
   yellow, magenta, cyan and black stripe one) and some paper. A black ribbon
   works too, for black and white.
-- **The StarTech USB-C to serial adapter**, model 1P6FFC-USB-C-SERIAL:
+- **A USB to serial adapter.** The StarTech USB-C adapter, model
+  1P6FFC-USB-C-SERIAL:
   [startech.com/en-us/cards-adapters/1p6ffc-usb-c-serial](https://www.startech.com/en-us/cards-adapters/1p6ffc-usb-c-serial).
   macOS already includes the software it needs. If your Mac only has the
   older rectangular USB ports, get the USB-A version instead, model
-  1P6FFC-USB-SERIAL.
+  1P6FFC-USB-SERIAL. RetroFloppy's FTDI adapters (USB-C or USB-A, below) work
+  the same way, if you'd rather buy both parts from one shop.
 - **A cable from the adapter to the printer.** The ImageWriter II doesn't use
   the usual PC serial plug. It has a small round 8-pin socket, so you need a
   cable with a 9-pin "DB9 female" plug on one end and an 8-pin "mini-DIN male"
-  plug on the other, wired for the ImageWriter II. Search for **Black Box
-  EVMA08-0006** ("RS-232 Serial to ImageWriter Cable"). If you can't find a
-  ready-made one, anyone handy with a soldering iron can make one from the
-  wiring table in [docs/CABLE.md](docs/CABLE.md).
+  plug on the other, wired the right way. The easiest one to get new is
+  RetroFloppy's **"Apple IIgs, IIc+, LC III null modem"** cable, about $24 at
+  [retrofloppy.com/products](https://retrofloppy.com/products/). It was made
+  for Apple IIgs computers, but the IIgs port is wired like the ImageWriter's,
+  so it fits. RetroFloppy currently ships only within North America.
+  Elsewhere, look for a second-hand **Black Box EVMA08-0006**, or have one
+  made from the wiring table in [docs/CABLE.md](docs/CABLE.md). Generic
+  "mini-DIN-8 to DB9" cables sold for industrial equipment are wired
+  differently and won't work.
 - **An internet connection** the first time you install, so your Mac can
   download Apple's free developer tools.
 
@@ -123,8 +130,18 @@ does nothing, the cable may be missing the "ready" wire (see
 [docs/CABLE.md](docs/CABLE.md)).
 
 **It prints a few lines, then stops or prints rubbish.**
-The cable's "ready" wire or SW2 switch 3 is the usual cause. Check the
-switches above.
+The printer's "ready" signal isn't getting through. Check SW2 switch 3 is
+open, and that the cable is one of those listed above. If it still happens,
+switch the printer to its other way of saying "ready": turn it off, set SW2
+switch 3 to **closed**, then in Terminal run this line (it asks for your
+password):
+
+```bash
+sudo sed -i '' 's/^crtscts=1/crtscts=0/' /Library/Printers/ImageWriterII/iw2serial.conf
+```
+
+To undo it, set the switch back to open and run the same line with `0` and
+`1` swapped.
 
 **It prints random characters instead of a picture.**
 The speed doesn't match. Check that SW2 switches 1 and 2 are both closed.
@@ -140,6 +157,15 @@ darker than a fresh one.
 Use *Print Direction: Unidirectional* and *Resolution: Best*. Make sure the
 paper moves freely. Between colours the printer winds the paper back very
 slightly, so it mustn't be catching on anything.
+
+## Other ways to connect
+
+[AirWriter](https://hackaday.io/project/207077-airwriter) is a small Wi-Fi
+box that plugs into the ImageWriter II with an ordinary Mac printer cable and
+appears on Macs, iPhones and iPads as an AirPrint printer, with nothing to
+install. It does its own colour printing and doesn't use this driver. It was
+sold out when this was written. There are notes on other options in
+[docs/CABLE.md](docs/CABLE.md).
 
 ## Remove the driver
 
