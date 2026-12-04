@@ -177,8 +177,8 @@ There are four curves, one for each dither type (`key = type+1`). Each has
 10000 = white) with k of 64 dots set in the 8×8 cell. `PDEF 1 +0x4664` loads
 the curve for the active type and subsamples it to the active cell size.
 Dot gain on cloth ribbon is large. For example, with Bayer, 1 dot in 64
-(nominally 1.6 % ink) already measures 6.9 % ink, and 32 of 64 dots measures
-85.6 % ink.
+(nominally 1.6 % ink) already measures 6.9 % ink, 16 dots (25 %) measure
+69 %, and 32 dots (50 %) measure 89 %.
 
 ### 7.4 Error diffusion ("Diffuse bitmaps")
 
