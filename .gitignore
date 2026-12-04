@@ -1,0 +1,8 @@
+# Proprietary legacy driver (Microspot, (c) 1991-94) - kept locally for analysis, not redistributed
+*.sit
+legacy/
+build/
+*.o
+.DS_Store
+__pycache__/
+out/
