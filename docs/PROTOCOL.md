@@ -24,7 +24,7 @@ Confidence labels:
 
 ---
 
-## 1. Serial link
+## Serial link
 
 `PDEF 5 +0x4170` opens the port and `+0x4470` calls it with the configuration
 long `0xCC0A0000`.
@@ -40,7 +40,7 @@ The driver turns on **both** CTS hardware handshake (the printer's DTR "ready"
 line goes to the Mac's HSKi) **and** XON/XOFF output flow control. The modern
 bridge in this repo does the same: RTS/CTS on, with optional IXON.
 
-## 2. Job initialisation (`PDEF 5 +0x4470`)
+## Job initialisation (`PDEF 5 +0x4470`)
 
 Sent once at the start of a job, in this order:
 
@@ -61,7 +61,7 @@ The form length is the imageable height plus 72 + 72 (½" top and ½" bottom
 margins). When *No gaps between pages* is on (`$101` bit 4), it is the
 imageable height alone.
 
-## 3. Vertical motion (`PDEF 5 +0x484C`)
+## Vertical motion (`PDEF 5 +0x484C`)
 
 All movement is in **1/144 inch** units. The driver keeps a *requested* line
 (`$23E`) and an *actual* line (`$23C`), and only moves the paper when a band
@@ -81,7 +81,7 @@ has ink to print, so blank areas cost no motion commands.
 a 1/144" reverse-then-forward wiggle to preload the backlash. A ½" top margin
 follows unless no-gaps is on.
 
-## 4. Colour selection (`PDEF 5 +0x4AEA`)
+## Colour selection (`PDEF 5 +0x4AEA`)
 
 `ESC K n` selects the ribbon stripe. Internally the driver numbers its planes
 differently from the printer:
@@ -97,7 +97,7 @@ The ImageWriter can also overprint in firmware with `ESC K 4/5/6` (orange,
 green, purple). MacPalette doesn't use these. It always builds secondary
 colours itself from separate Y, M and C passes.
 
-## 5. Bit-image lines (`PDEF 5 +0x4ED2`, `+0x4D24`, `+0x4E18`)
+## Bit-image lines (`PDEF 5 +0x4ED2`, `+0x4D24`, `+0x4E18`)
 
 One graphics line is one pass of the 8 vertical pins, which are 1/72" apart.
 
@@ -113,7 +113,7 @@ CR
 - `ESC F` positions are taken modulo 1152 (8" at 144 dpi).
 - MacPalette doesn't use `ESC V` (repeat) compression.
 
-## 6. Band structure: 144 × 144 dpi colour (`PDEF 5 +0x50F2`)
+## Band structure: 144 × 144 dpi colour (`PDEF 5 +0x50F2`)
 
 Each band is 16 raster rows at 144 dpi, which is 16/144" of paper. The 8 pins
 cover rows 0, 2, 4 … 14 in one pass and rows 1, 3 … 15 after a 1/144" feed.
@@ -131,7 +131,7 @@ stripe. The paper zig-zags forward and back by one dot:
 | 7 | `ESC K 0` Black | even | +1 |
 | 8 | Black | odd | +15, to the next band |
 
-A plane that is empty in a band costs nothing, because of the lazy motion in §3.
+A plane that is empty in a band costs nothing, because paper motion is deferred until a band has ink (see "Vertical motion").
 
 Other modes:
 
@@ -140,9 +140,9 @@ Other modes:
   the stripe chosen in `$1F8`.
 - **Landscape**: `+0x5596` is the same algorithm reading a rotated bitmap.
 
-## 7. Colour imaging
+## Colour imaging
 
-### 7.1 Ribbon gamut: `clut 127`
+### Ribbon gamut: `clut 127`
 
 These are the measured colours of each overprint, used for "best match":
 
@@ -160,7 +160,7 @@ These are the measured colours of each overprint, used for "best match":
 The index is `Y | M<<1 | C<<2`, except that 0 and 7 are swapped, so 0 is the
 black stripe and 7 is bare paper. The hints file confirms the "8 colours".
 
-### 7.2 Halftone cells: `TABL`
+### Halftone cells: `TABL`
 
 The Print dialog's *Dithering* menu offers Bayer, Spiral, 45° Spiral and
 30° Spiral. *Palette* (Full / Medium / Small) picks the cell size.
@@ -170,7 +170,7 @@ The Print dialog's *Dithering* menu offers Bayer, Spiral, 45° Spiral and
 8×8-bit patterns, one per level from 0 to n² dots set. When the landscape bit
 is set, the patterns are transposed on load.
 
-### 7.3 Dot gain: `Cvg# -8192`
+### Dot gain: `Cvg# -8192`
 
 There are four curves, one for each dither type (`key = type+1`). Each has
 65 entries giving the measured reflectance of paper (in 1/100 %, so
@@ -178,9 +178,9 @@ There are four curves, one for each dither type (`key = type+1`). Each has
 the curve for the active type and subsamples it to the active cell size.
 Dot gain on cloth ribbon is large. For example, with Bayer, 1 dot in 64
 (nominally 1.6 % ink) already measures 6.9 % ink, 16 dots (25 %) measure
-69 %, and 32 dots (50 %) measure 89 %.
+69 %, and half the dots (32 of 64) measure 89 %.
 
-### 7.4 Error diffusion ("Diffuse bitmaps")
+### Error diffusion ("Diffuse bitmaps")
 
 This is implemented in the PPC fragment `ErrDiffInnerLoops` (fragment offset
 0x14EC onward).
@@ -201,14 +201,14 @@ This is implemented in the PPC fragment `ErrDiffInnerLoops` (fragment offset
 - In MacPalette it applies to colour/grey **bitmaps** only. Vector objects
   still get the halftone cells.
 
-### 7.5 Other resources
+### Other resources
 
 - `prof -8192`: a ColorSync-1 printer profile carrying a 65-point tone curve.
 - `CAdj -8064/-8063`: 18 words of hue-sextant colour adjustment. The 68k code
   at `PDEF 1 +0x155xx` works in 0x2AAA = 1/6-turn hue units. The modern driver
   doesn't use it.
 
-### 7.6 Paper geometry: `PREC 3`, in 1/120"
+### Paper geometry: `PREC 3`, in 1/120"
 
 | paper | imageable area (1/120") | inches |
 |---|---|---|

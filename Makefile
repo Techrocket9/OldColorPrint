@@ -1,8 +1,13 @@
 # ImageWriter II colour driver for macOS
 CC      ?= clang
-ARCHS   ?= -arch arm64 -arch x86_64
-CFLAGS  ?= -O2 -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=11.0
-CFLAGS  += $(ARCHS) -Isrc
+# Universal (Apple silicon + Intel) when the compiler can build for arm64.
+# Older Xcode versions on Intel Macs can't, so those build Intel-only.
+HAVE_ARM64 := $(shell echo 'int main(void){return 0;}' | $(CC) -arch arm64 -x c - -o /dev/null 2>/dev/null && echo yes)
+ARCHS   ?= $(if $(HAVE_ARM64),-arch arm64) -arch x86_64
+# Intel builds run on macOS 10.13 and later; arm64 always targets 11.0+.
+MACOS_MIN ?= 10.13
+CFLAGS  ?= -O2 -Wall -Wextra -Wno-unused-parameter
+CFLAGS  += $(ARCHS) -mmacosx-version-min=$(MACOS_MIN) -Isrc
 BUILD   := build
 
 CORE    := src/iw2_color.c src/iw2_encode.c src/iw2_page.c

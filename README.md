@@ -1,237 +1,158 @@
-# ImageWriter II colour driver for modern macOS
+# Colour printing on an Apple ImageWriter II from a modern Mac
 
-This is a full-colour CUPS driver for the **Apple ImageWriter II with the
-four-colour (yellow / magenta / cyan / black) ribbon**. It connects through a
-USB serial adapter such as the **StarTech 1P6FFC-USB-C-SERIAL**.
+This lets a current Mac print in full colour on an Apple ImageWriter II with
+the four-colour ribbon. Once it is set up, the ImageWriter shows up in every
+app's Print dialog like any other printer.
 
-The printer protocol and the colour data were recovered from Microspot's
-1994 **MacPalette II** driver. [docs/PROTOCOL.md](docs/PROTOCOL.md) has the
-details: the exact escape sequences, the colour pass order, the
-backlash-compensated paper motion, and the dither cells and dot-gain curves.
+It works on Apple silicon and Intel Macs.
 
-```
- any app ──► macOS print system (CUPS)
-               │  cgpdftoraster: PDF → 144 dpi RGB raster   (driven by ppd/ImageWriterIIColor.ppd)
-               ▼
-             rastertoiw2  (this repo)
-               │  colour separation → Y/M/C/K → halftone → ImageWriter II escape codes
-               ▼
-             socket://127.0.0.1:9101   (CUPS built-in backend)
-               ▼
-             launchd ──► iw2serial (this repo, started per job)
-               │  9600 baud 8N2, CTS + XON/XOFF
-               ▼
-             StarTech USB-C ⇄ RS-232 (FTDI, /dev/cu.usbserial-*)  ──► ImageWriter II
-```
+## What you need
 
-The serial hop goes through a small launchd service because SIP stops
-third-party CUPS backends from being installed on current macOS. The CUPS
-queue uses Apple's own `socket` backend aimed at localhost. launchd starts
-`iw2serial` for each job and returns it to idle when the job ends.
+- **An ImageWriter II** in working order, with a **colour ribbon** (the
+  yellow, magenta, cyan and black stripe one) and some paper. A black ribbon
+  works too, for black and white.
+- **The StarTech USB-C to serial adapter**, model 1P6FFC-USB-C-SERIAL:
+  [startech.com/en-us/cards-adapters/1p6ffc-usb-c-serial](https://www.startech.com/en-us/cards-adapters/1p6ffc-usb-c-serial).
+  macOS already includes the software it needs. If your Mac only has the
+  older rectangular USB ports, get the USB-A version instead, model
+  1P6FFC-USB-SERIAL.
+- **A cable from the adapter to the printer.** The ImageWriter II doesn't use
+  the usual PC serial plug. It has a small round 8-pin socket, so you need a
+  cable with a 9-pin "DB9 female" plug on one end and an 8-pin "mini-DIN male"
+  plug on the other, wired for the ImageWriter II. Search for **Black Box
+  EVMA08-0006** ("RS-232 Serial to ImageWriter Cable"). If you can't find a
+  ready-made one, anyone handy with a soldering iron can make one from the
+  wiring table in [docs/CABLE.md](docs/CABLE.md).
+- **An internet connection** the first time you install, so your Mac can
+  download Apple's free developer tools.
 
-## What it does
+## Check the printer's switches
 
-| | |
-|---|---|
-| Resolution | 144 × 144 dpi (two interleaved passes per colour, as MacPalette did) or 144 × 72 dpi |
-| Colour | Y → M → C → K, lightest first so dark ink doesn't dirty the yellow stripe |
-| Separation | Inverts a Neugebauer model built from MacPalette's measured ribbon colours, with grey-component replacement |
-| Dot gain | Compensated using MacPalette's measured reflectance-vs-dots curves |
-| Halftoning | Jarvis-Judice-Ninke error diffusion (MacPalette's "Diffuse bitmaps", made serpentine), or MacPalette's own 8×8 Bayer / Spiral / 45° / 30° cells |
-| Paper | US Letter, A4, US Legal, 8.5×12 and 8.27×12 fanfold. The printable area is 8" wide with ½" top and bottom margins |
-| Ribbon | Colour, or Black only (then no colour commands are sent) |
+The ImageWriter II has two small banks of switches inside, toward the front
+left. Most printers still have the factory settings, which are what this
+driver expects, but it's worth a look if the printer is second-hand.
 
-## Hardware
+1. Turn the printer off and lift off the front cover.
+2. Slide the ribbon cartridge to the right. The switches are on the left,
+   marked **SW1** and **SW2**.
+3. On **SW2**, check that:
+   - switches **1** and **2** are **closed** (down, or "on"). That sets the speed to 9600 baud.
+   - switch **3** is **open** (up, or "off"). That turns on the "ready" signal the driver relies on.
+   - switch **4** is **open**, unless your printer has an AppleTalk or memory card fitted.
+4. Leave SW2 switches 5 and 6 alone. Apple sets them at the factory.
 
-### Adapter
+Some switch blocks are labelled On and Off instead of Closed and Open.
+On means closed.
 
-The StarTech **1P6FFC-USB-C-SERIAL** uses an FTDI chip, so macOS's built-in
-driver supports it and you don't need to install anything. When you plug it
-in it appears as `/dev/cu.usbserial-XXXXXXXX`. Check with:
+## Connect everything
 
-```bash
-ls /dev/cu.usbserial*
-```
+1. With the printer **off**, plug the round end of the cable into the
+   printer's round socket on the back. Turn the plug until its pins line up
+   with the socket and push gently. Don't force it.
+2. Plug the 9-pin end of the cable onto the StarTech adapter and tighten the
+   two thumbscrews.
+3. Plug the adapter into your Mac.
+4. Fit the colour ribbon, load a sheet of paper, and turn the printer on.
+   Press **SELECT** so the Select light is lit.
 
-### Cable: DB-9 to ImageWriter II mini-DIN-8
+## Install the driver
 
-The adapter has a **DB-9 male** (PC/DTE) connector. The ImageWriter II has an
-8-pin mini-DIN socket. Buy or make a "PC to Mac serial printer" cable with a
-**DB-9 female** on one end and a **mini-DIN-8 male** on the other, wired like
-this:
+1. Download this project and unpack it. On GitHub, click the green **Code**
+   button, then **Download ZIP**, then double-click the ZIP file in your
+   Downloads folder.
+2. Open **Terminal**: press Command and Space together, type `Terminal`, and
+   press Return.
+3. In the Terminal window, type `bash` followed by a space. Don't press
+   Return yet.
+4. Drag the **Install.command** file from the project folder into the
+   Terminal window. Its location appears after `bash `. Now press Return.
+5. If a window asks to install Apple's **command line developer tools**,
+   click **Install** and wait for it to finish. This can take a while. Then
+   repeat steps 3 and 4.
+6. When asked, type the password you use to log in to your Mac and press
+   Return. **Nothing appears on screen while you type**, not even dots. That
+   is normal.
+7. At the end the installer offers to print a colour test page. Type `y` and
+   press Return to try it.
 
-| DB-9 (adapter) | signal | mini-DIN-8 (printer) | signal |
-|---|---|---|---|
-| 3 | TxD (data out) | 5 | RxD− (data in) |
-| 5 | Ground | 8 | RxD+ (tie to ground) |
-| 5 | Ground | 4 | Signal ground |
-| 2 | RxD (data in) | 3 | TxD− (data out, for XON/XOFF) |
-| 8 | CTS (flow control in) | 1 | HSKo / DTR: the printer's "ready" output |
+Running the installer through Terminal like this avoids macOS blocking it
+because it was downloaded from the internet.
 
-Leave mini-DIN pins 2, 6 and 7 unconnected.
+## Print something
 
-The printer drops its handshake line (pin 1) when its buffer fills, it is
-deselected, or it runs out of paper. `iw2serial` stops sending until the line
-comes back. The bridge logs "CTS low" if it gets stuck.
+1. Open a photo in **Preview** (or anything else you want to print).
+2. Choose **File > Print**.
+3. Pick **Apple ImageWriter II (Color)** as the printer.
+4. Click **Print**.
 
-If you have a meter: with the printer on and SELECTed, the handshake pin
-should be positive with respect to ground. If your cable has it on pin 2
-instead, move the wire.
+Be patient. The ImageWriter receives data through a slow serial link and
+prints each colour separately, so a full page of colour photo takes about
+ten minutes. Text and simple graphics are much quicker.
 
-### Printer switches
+### Options in the Print dialog
 
-Use the ImageWriter II's normal Macintosh settings, which is how MacPalette
-expected the printer to be set:
+Click **Show Details** if you only see a short dialog. Then open the menu in
+the middle of the dialog and choose **Printer Features**:
 
-- 9600 baud
-- 8 data bits
-- hardware (DTR) handshake
+- **Ribbon Installed**: set this to *Black* if you're using a black ribbon.
+- **Dithering**: how shades are made out of dots. *Error Diffusion* is best
+  for photos. The *Ordered* choices give a more even, patterned look that
+  some people prefer for charts and drawings.
+- **Black Generation**: how much of the dark areas use the black stripe
+  rather than layered colours. Lower it if dark areas look grey or flat.
+- **Brightness** and **Saturation**: adjust these if prints come out too
+  dark, too pale, or too dull. Old ribbons often print darker.
+- **Print Direction**: leave this on *Unidirectional* for the cleanest
+  colour. *Bidirectional* is faster but the colours may not line up as well.
 
-See the DIP-switch table in the ImageWriter II owner's guide. If you change
-the baud rate, set `baud=` in `/Library/Printers/ImageWriterII/iw2serial.conf`
-to match.
+**Resolution** (*Best* or *Faster*) and **Color Mode** (*Color* or
+*Grayscale*) are in the same dialog. *Faster* prints at half the vertical
+detail and takes about half as long.
 
-Fit the colour ribbon, load paper, and press SELECT so the light is on.
+Paper sizes: US Letter, A4, US Legal, and 8.5 × 12 inch or 8.27 × 12 inch
+fanfold.
 
-## Build and install
+## If something goes wrong
 
-You need the Xcode command-line tools (`xcode-select --install`). Then:
+**The printer doesn't do anything.**
+Check that the Select light is on and there's paper in the printer. Unplug
+the adapter from the Mac and plug it back in, then try again. If it still
+does nothing, the cable may be missing the "ready" wire (see
+[docs/CABLE.md](docs/CABLE.md)).
 
-```bash
-make
-```
+**It prints a few lines, then stops or prints rubbish.**
+The cable's "ready" wire or SW2 switch 3 is the usual cause. Check the
+switches above.
 
-```bash
-make test
-```
+**It prints random characters instead of a picture.**
+The speed doesn't match. Check that SW2 switches 1 and 2 are both closed.
 
-```bash
-sudo ./install.sh
-```
+**The installer says "No USB serial adapter found".**
+Plug in the StarTech adapter and press Return to look again.
 
-`install.sh` copies the filter, the bridge, the PPD and the launchd job into
-`/Library`, finds the first `/dev/cu.usbserial*` port, and creates the queue
-**ImageWriter_II_Color**. Options:
+**Colours look muddy or too dark.**
+Try *Black Generation: Low*, or *Brightness: Lighter*. A worn ribbon prints
+darker than a fresh one.
 
-- `--device /dev/cu.usbserial-XXXX` uses that port instead of the first one found.
-- `--queue NAME` names the queue.
-- `--no-queue` installs everything but doesn't create the queue.
+**Colours don't line up, or there are thin pale stripes.**
+Use *Print Direction: Unidirectional* and *Resolution: Best*. Make sure the
+paper moves freely. Between colours the printer winds the paper back very
+slightly, so it mustn't be catching on anything.
 
-Print from any app. The ImageWriter settings are in the Print dialog under
-**Printer Features**: Ribbon, Dithering, Black Generation, Brightness,
-Saturation and Print Direction. **Color Mode** and **Resolution** are there
-too. From the shell:
+## Remove the driver
 
-```bash
-lp -d ImageWriter_II_Color -o IWDither=Diffusion -o Resolution=144x144dpi photo.pdf
-```
+Open Terminal, type `bash` and a space, drag **Uninstall.command** into the
+window, and press Return. Type your Mac password when asked.
 
-To remove everything:
+## More information
 
-```bash
-sudo ./uninstall.sh
-```
+- [docs/CABLE.md](docs/CABLE.md): cable wiring and why the printer needs a special cable
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the driver works and what it installs
+- [docs/DEVELOPING.md](docs/DEVELOPING.md): building, testing, and printing from the command line
+- [docs/PROTOCOL.md](docs/PROTOCOL.md): the printer protocol and colour data, recovered from Microspot's MacPalette II driver
+- [docs/DITHERING_RESEARCH.md](docs/DITHERING_RESEARCH.md): newer halftoning methods that could improve print quality
 
-## Printing without CUPS / testing without a printer
-
-`build/iw2tool` turns any image macOS can read into printer data, and can
-also *simulate* a printer stream into a 144 dpi PNG preview:
-
-```bash
-./build/iw2tool -d diffusion photo.jpg -o photo.iw2 -s preview.png
-```
-
-```bash
-./build/iw2tool --simulate photo.iw2 preview.png
-```
-
-```bash
-./build/iw2serial -d /dev/cu.usbserial-XXXX photo.iw2
-```
-
-The second command simulates any stream, including one captured from CUPS.
-The third sends a stream straight to the printer.
-
-`iw2tool` options:
-
-- `-g`: grey
-- `-b`: black ribbon
-- `-r 72`: 144 × 72 dpi
-- `-k 0..1`: black generation
-- `-B`: bidirectional
-- `-p letter|a4|legal|fanfold`: paper
-
-`make test` runs these checks, all without a printer:
-
-- a bit-exact round trip: random bit planes → encoder → simulated printer → compare
-- the colour chart through every dither method
-- the real CUPS path: PDF → Apple's `cgpdftoraster` using this PPD → `rastertoiw2` → simulator
-
-## Troubleshooting
-
-- **The job stays at "printing" and nothing happens.** Check the printer is
-  SELECTed and has paper, then check the cable's handshake wire. To see
-  what the bridge is doing:
-
-  ```bash
-  log show --last 10m --predicate 'process == "iw2serial"'
-  ```
-
-- **"no USB serial adapter found".** Plug the adapter in, or set `device=` in
-  `/Library/Printers/ImageWriterII/iw2serial.conf`.
-- **Colours are misregistered, or there are faint stripes between bands.**
-  Use *Print Direction: Unidirectional* (the default) and the 144 × 144
-  resolution. Make sure the paper isn't binding: the driver moves the paper
-  backwards 1/144" between colour passes.
-- **Too dark or muddy.** Lower *Black Generation*, or set *Brightness* to
-  *Lighter*. Ribbons vary a lot with age.
-- **Garbage characters print.** The baud rate or stop bits don't match the
-  printer's DIP switches.
-
-## Repository layout
-
-| path | what |
-|---|---|
-| `src/rastertoiw2.c` | CUPS filter |
-| `src/iw2_color.c` | colour separation, dot-gain inversion, halftoning |
-| `src/iw2_encode.c` | ImageWriter II command encoder, faithful to MacPalette |
-| `src/iw2_page.c` | per-page band loop |
-| `src/iw2serial.c` | serial bridge (launchd inetd job, or by hand) |
-| `src/iw2_sim.c`, `src/iw2tool.c` | printer simulator and stand-alone converter |
-| `src/mp2_tables.h` | tables extracted from MacPalette II (generated) |
-| `ppd/ImageWriterIIColor.ppd` | printer description |
-| `packaging/*.plist` | launchd job |
-| `docs/PROTOCOL.md` | reverse-engineering notes |
-| `tools/` | resource-fork parser, 68k disassembly helpers, table extractor |
-
-### Regenerating the tables
-
-The original MacPalette II archive is **not** committed, because it's
-Microspot's copyrighted software. To regenerate `src/mp2_tables.h` from your
-own copy, first install the extractor and unpack the archive:
-
-```bash
-brew install unar
-```
-
-```bash
-unar -o legacy -k visible MacPalette-II.sit
-```
-
-Then regenerate:
-
-```bash
-make tables
-```
-
-## Status and caveats
-
-- Everything except the physical printer has been exercised: the simulator,
-  the CUPS raster path, and the serial bridge over a pseudo-terminal. The
-  first run on real hardware may need colour tuning with the Brightness and
-  Black Generation options.
-- A few bytes of MacPalette's job preamble (`ESC 0`, and the `ESC Z` switch
-  bits) are sent exactly as the original sent them, but their meaning isn't
-  confirmed. See [docs/PROTOCOL.md](docs/PROTOCOL.md).
-- Apple has deprecated PPD-based drivers. They still work on current macOS:
-  the test suite runs Apple's own `cgpdftoraster` against this PPD.
+The driver has been tested end to end with a simulated printer, and with
+Apple's own print system, but not yet on a physical ImageWriter II. Expect
+to fine-tune colour with the Brightness and Black Generation options on
+your first prints.
