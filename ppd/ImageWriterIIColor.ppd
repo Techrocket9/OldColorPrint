@@ -1,0 +1,148 @@
+*PPD-Adobe: "4.3"
+*%
+*% Apple ImageWriter II, colour ribbon, for CUPS on macOS.
+*% Protocol and colour data reconstructed from Microspot MacPalette II 2.5.
+*%
+*FormatVersion: "4.3"
+*FileVersion: "1.0.0"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "IW2COLOR.PPD"
+*Manufacturer: "Apple"
+*Product: "(ImageWriter II)"
+*ModelName: "Apple ImageWriter II Color"
+*ShortNickName: "ImageWriter II Color"
+*NickName: "Apple ImageWriter II Color (YMCK ribbon)"
+*PSVersion: "(3010.000) 0"
+*LanguageLevel: "3"
+*ColorDevice: True
+*DefaultColorSpace: RGB
+*FileSystem: False
+*Throughput: "1"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+*cupsVersion: 1.4
+*cupsModelNumber: 0
+*cupsManualCopies: True
+*cupsSNMPSupplies: False
+*cupsLanguages: "en"
+*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/ImageWriterII/Filters/rastertoiw2"
+
+*% ------------------------------------------------------------------ paper
+*% The ImageWriter II prints 8 inches wide (1152 dots at 144 dpi), centred
+*% on the sheet, with 1/2 inch top and bottom margins.
+
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: Letter
+*PageSize Letter/US Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize Legal/US Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageSize FanFoldGerman/Fanfold 8.5 x 12 in: "<</PageSize[612 864]/ImagingBBox null>>setpagedevice"
+*PageSize IntlFanfold/International Fanfold 8.27 x 12 in: "<</PageSize[595 864]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: Letter
+*PageRegion Letter/US Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion Legal/US Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageRegion FanFoldGerman/Fanfold 8.5 x 12 in: "<</PageSize[612 864]/ImagingBBox null>>setpagedevice"
+*PageRegion IntlFanfold/International Fanfold 8.27 x 12 in: "<</PageSize[595 864]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: Letter
+*ImageableArea Letter: "18 36 594 756"
+*ImageableArea A4: "9.5 36 585.5 806"
+*ImageableArea Legal: "18 36 594 972"
+*ImageableArea FanFoldGerman: "18 36 594 828"
+*ImageableArea IntlFanfold: "9.5 36 585.5 828"
+
+*DefaultPaperDimension: Letter
+*PaperDimension Letter: "612 792"
+*PaperDimension A4: "595 842"
+*PaperDimension Legal: "612 1008"
+*PaperDimension FanFoldGerman: "612 864"
+*PaperDimension IntlFanfold: "595 864"
+
+*% ------------------------------------------------------------ resolution
+
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 20 AnySetup *Resolution
+*DefaultResolution: 144x144dpi
+*Resolution 144x144dpi/Best - 144 x 144 dpi (two passes per colour): "<</HWResolution[144 144]>>setpagedevice"
+*Resolution 144x72dpi/Faster - 144 x 72 dpi (one pass per colour): "<</HWResolution[144 72]>>setpagedevice"
+*CloseUI: *Resolution
+
+*% ----------------------------------------------------------------- colour
+
+*OpenUI *ColorModel/Color Mode: PickOne
+*OrderDependency: 10 AnySetup *ColorModel
+*DefaultColorModel: RGB
+*ColorModel RGB/Color: "<</cupsColorOrder 0/cupsColorSpace 1/cupsBitsPerColor 8>>setpagedevice"
+*ColorModel Gray/Grayscale: "<</cupsColorOrder 0/cupsColorSpace 0/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+
+*OpenGroup: ImageWriter/ImageWriter II
+
+*OpenUI *IWRibbon/Ribbon Installed: PickOne
+*OrderDependency: 30 AnySetup *IWRibbon
+*DefaultIWRibbon: Color
+*IWRibbon Color/Color (Yellow, Magenta, Cyan, Black): ""
+*IWRibbon Black/Black: ""
+*CloseUI: *IWRibbon
+
+*OpenUI *IWDither/Dithering: PickOne
+*OrderDependency: 30 AnySetup *IWDither
+*DefaultIWDither: Diffusion
+*IWDither Diffusion/Error Diffusion (best for photos): ""
+*IWDither Bayer/Ordered - Bayer: ""
+*IWDither Spiral/Ordered - Spiral: ""
+*IWDither Spiral45/Ordered - 45 degree Spiral: ""
+*IWDither Spiral30/Ordered - 30 degree Spiral: ""
+*CloseUI: *IWDither
+
+*OpenUI *IWBlackGen/Black Generation: PickOne
+*OrderDependency: 30 AnySetup *IWBlackGen
+*DefaultIWBlackGen: Normal
+*IWBlackGen Off/Off (composite black only): ""
+*IWBlackGen Low/Low: ""
+*IWBlackGen Normal/Normal: ""
+*IWBlackGen Max/Maximum: ""
+*CloseUI: *IWBlackGen
+
+*OpenUI *IWBrightness/Brightness: PickOne
+*OrderDependency: 30 AnySetup *IWBrightness
+*DefaultIWBrightness: Normal
+*IWBrightness Darker2/Much Darker: ""
+*IWBrightness Darker/Darker: ""
+*IWBrightness Normal/Normal: ""
+*IWBrightness Lighter/Lighter: ""
+*IWBrightness Lighter2/Much Lighter: ""
+*CloseUI: *IWBrightness
+
+*OpenUI *IWSaturation/Saturation: PickOne
+*OrderDependency: 30 AnySetup *IWSaturation
+*DefaultIWSaturation: Normal
+*IWSaturation Low/Low: ""
+*IWSaturation Normal/Normal: ""
+*IWSaturation High/High: ""
+*CloseUI: *IWSaturation
+
+*OpenUI *IWDirection/Print Direction: PickOne
+*OrderDependency: 30 AnySetup *IWDirection
+*DefaultIWDirection: Uni
+*IWDirection Uni/Unidirectional (best registration): ""
+*IWDirection Bi/Bidirectional (faster): ""
+*CloseUI: *IWDirection
+
+*CloseGroup: ImageWriter
+
+*% A black ribbon can only print greyscale.
+*UIConstraints: *IWRibbon Black *ColorModel RGB
+*UIConstraints: *ColorModel RGB *IWRibbon Black
+
+*DefaultFont: Courier
+*Font Courier: Standard "(002.004S)" Standard ROM
+*% End of ImageWriterIIColor.ppd
